@@ -32,7 +32,8 @@ const doneDeparture=f=>Boolean(f.departureStatus==='CANCELLED'||
  ['CANCELLED','GROUNDED','AOG_CLOSED','RECOVERY_COMPLETED','DEPARTED','AIRBORNE','COMPLETED','CLOSED'].includes(f.status)||
  f.departure?.atd||f.departure?.airborne||f.departure?.pushback||f.departureEventComplete);
 const doneArrival=f=>Boolean(f.arrival?.onBlocks||f.arrival?.ata||
- ['CANCELLED','DEPARTED','AIRBORNE','COMPLETED','CLOSED'].includes(f.status));
+ f.departureEventComplete||f.departure?.pushback||f.departure?.atd||f.departure?.airborne||
+ ['CANCELLED','GROUNDED','PUSHBACK','AOG_CLOSED','RECOVERY_COMPLETED','DEPARTED','AIRBORNE','COMPLETED','CLOSED'].includes(f.status));
 const isBulk=row=>{
  const position=String(row.position||'').trim().toUpperCase();
  return row.uldType==='BULK'||position.startsWith('BULK')||
