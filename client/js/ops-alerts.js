@@ -99,7 +99,7 @@
    const result=await response.json();
    if(!response.ok)throw Error(result.error||'Unable to acknowledge');
    await refresh();
-  }catch(error){showMessage(error.message);await refresh();}finally{busyIds.delete(id);}
+  }catch(error){await refresh();showMessage(error.message);}finally{busyIds.delete(id);}
  }
  function scheduleRefresh(){
   clearTimeout(debounce);
