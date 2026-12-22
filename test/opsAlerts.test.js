@@ -56,6 +56,7 @@ test('cancelled original departure has no dispatcher, loading or departure delay
 test('departure-only recovery can remain TBC without phantom arrival or missing LIR',()=>{
  const recovery=rules.evaluateFlight(flight({
   isRecovery:true,arrivalToday:false,departureToday:true,departureFlight:'',
+  operatingDate:'2026-12-22',
   arrival:{},departure:{std:'',stdAt:null,flightType:'FERRY'},
   status:'RECOVERY_TBC'
  }),{now,assignments:[]});
@@ -67,4 +68,44 @@ test('acknowledged alerts are conditions not automatic fixes: late or historical
   departure:{stdAt:'2026-12-20T12:30:00Z',etd:'2026-12-20T13:00:00Z',flightType:'PASSENGER'}
  }),{now});
  assert.equal(expired.length,0);
+});
+
+test('a flight whose STD is long past produces no stale missing-dispatch/LIR warnings',()=>{
+ const finishedHoursAgo=flight({
+  arrival:{staAt:'2026-12-22T06:00:00Z',eta:'2026-12-22T06:15:00Z'},
+  departure:{stdAt:'2026-12-22T07:30:00Z',flightType:'PASSENGER'},
+  status:'SCHEDULED'
+ });
+ const alerts=rules.evaluateFlight(finishedHoursAgo,{now,assignments:[]});
+ assert.deepEqual(codes(alerts),[]);
+});
+test('departure events and completed statuses suppress obsolete operational alerts',()=>{
+ for(const marker of [
+  {departureEventComplete:true},
+  {status:'COMPLETED'},
+  {status:'CLOSED'},
+  {departure:{stdAt:'2026-12-22T12:30:00Z',pushback:new Date('2026-12-22T11:59:00Z')}}
+ ]){
+  const issues=rules.evaluateFlight(flight(marker),{now,assignments:[]});
+  assert.ok(!codes(issues).includes('DEP_DISPATCH_UNASSIGNED'));
+  assert.ok(!codes(issues).includes('LIR_MISSING'));
+  assert.ok(!codes(issues).includes('TURNAROUND_RISK'));
+ }
+});
+test('past-date recovery with TBC flight number does not remain an active alert',()=>{
+ const recovered=flight({
+  isRecovery:true,arrivalToday:false,departureToday:true,departureFlight:'',
+  operatingDate:'2026-12-20',arrival:{},
+  departure:{stdAt:null,flightType:'FERRY'},status:'RECOVERY_TBC'
+ });
+ assert.deepEqual(codes(rules.evaluateFlight(recovered,{now})),[]);
+});
+test('updated ETD preserves active alerts when flight is genuinely still delayed',()=>{
+ const ongoing=flight({
+  arrivalToday:false,
+  arrival:{},
+  departure:{stdAt:'2026-12-22T07:30:00Z',etd:'2026-12-22T12:30:00Z',flightType:'PASSENGER'}
+ });
+ const issues=rules.evaluateFlight(ongoing,{now,assignments:[]});
+ assert.ok(codes(issues).includes('DEP_DISPATCH_UNASSIGNED'));
 });
