@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPS Alerts · FlightOps</title>
+<link rel="stylesheet" href="css/ops-alerts.css?v=1">
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><a href="control.html">← Operations Control</a><h1>OPS ALERTS</h1></div>
+ <div class="clock"><span class="live" id="liveStatus">Connecting…</span><strong id="londonTime">--:--</strong><small>London time</small></div>
+</header>
+<main>
+ <div class="filters">
+  <label>Date <input type="date" id="date"></label>
+  <label>Priority <select id="severity"><option value="">All priorities</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="INFO">Information</option></select></label>
+  <label>Show <select id="ackFilter"><option value="open">Unacknowledged</option><option value="all">All alerts</option><option value="ack">Acknowledged</option></select></label>
+  <label class="search">Search <input id="search" type="search" placeholder="Flight, issue, registration…"></label>
+  <button type="button" id="refresh">↻ Refresh</button>
+ </div>
+ <div class="summary" id="summary">
+   <span><strong id="highCount">—</strong> HIGH</span>
+   <span><strong id="mediumCount">—</strong> MEDIUM</span>
+   <span><strong id="infoCount">—</strong> INFO</span>
+   <span><strong id="openCount">—</strong> TO ACKNOWLEDGE</span>
+   <span class="updated" id="updated">—</span>
+ </div>
+ <div class="notice" id="message" role="status" hidden></div>
+ <div class="table-wrap">
+ <table>
+  <thead><tr>
+   <th>PRIORITY</th><th>FLIGHT</th><th>ALERT</th><th>DETAILS</th><th>ACKNOWLEDGEMENT</th><th>ACTION</th>
+  </tr></thead>
+  <tbody id="alertRows"><tr><td colspan="6" class="empty">Loading alerts…</td></tr></tbody>
+ </table>
+ </div>
+ <p class="footnote">Alerts are operational reminders based on recorded FlightOps data, not a substitute for airline instructions or load-control checks. Acknowledging means the issue was seen; it does not mark the issue as resolved.</p>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="js/operationalTime.js"></script>
+<script src="js/ops-alerts.js?v=1"></script>
+</body></html>
