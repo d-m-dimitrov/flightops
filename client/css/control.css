@@ -28,3 +28,13 @@
 #aogShiftError{color:#a53822}
 #aogShiftBoard .note{padding:8px 0}
 #aogShiftBoard>.note{padding:12px 20px}
+
+/* OPS Alerts compact preview (full alert lifecycle is in ops-alerts.html). */
+#opsAlertsBoard[hidden]{display:none}
+.ops-alert-preview{padding:11px 20px 15px}
+.ops-alert-preview-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}
+.ops-alert-preview-row:last-child{border-bottom:0}
+.ops-alert-preview-row a{font-weight:750;min-width:108px}
+.ops-alert-title{font-size:13px}
+#opsAlertsBoard .section-title a{font-size:13px}
+#opsAlertsBoard .note{padding:8px 0}
