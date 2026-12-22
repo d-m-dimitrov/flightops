@@ -18,8 +18,11 @@ const doneDeparture=f=>Boolean(f.departureStatus==='CANCELLED'||
  f.departure?.atd||f.departure?.airborne||f.departure?.pushback);
 const doneArrival=f=>Boolean(f.arrival?.onBlocks||f.arrival?.ata||
  ['CANCELLED','DEPARTED','AIRBORNE'].includes(f.status));
-const isBulk=row=>
- row.uldType==='BULK'||String(row.position||'').toUpperCase().startsWith('BULK');
+const isBulk=row=>{
+ const position=String(row.position||'').trim().toUpperCase();
+ return row.uldType==='BULK'||position.startsWith('BULK')||
+  (['51','52','53'].includes(position)&&Array.isArray(row.bulkItems)&&row.bulkItems.length>0);
+};
 function loadingProgress(checklist){
  if(!checklist?.published)return null;
  const rows=checklist.rows||[];
