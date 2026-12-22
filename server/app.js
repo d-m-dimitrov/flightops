@@ -63,6 +63,7 @@ async function startGenerator() {
     await require("./models/Lir").init();
     await require("./models/AircraftGroundStay").init();
     await require("./models/AogShiftHandover").init();
+    await require("./models/OpsAlert").init();
     await require("./models/Handover").init();
     await require("./models/GateItems").init();
     await require("./models/ChatReadState").init();
@@ -90,6 +91,7 @@ app.use("/api/training", trainingRoutes);
 app.use("/api/airline-directory", require("./routes/airlineDirectory"));
 app.use("/api/roster-planning", require("./routes/rosterPlanning"));
 app.use("/api/control", require("./routes/control"));
+app.use("/api/ops-alerts",require("./routes/opsAlerts"));
 app.use("/api/ops-fids",require("./routes/opsFids"));
 app.use("/api/my-flights", require("./routes/myFlights"));
 app.use("/api/handovers", require("./routes/handovers"));
