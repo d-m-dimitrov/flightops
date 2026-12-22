@@ -10,14 +10,29 @@ const inWindow=(now,target,lead,after)=>{
  const t=timeValue(target);
  return t!==null&&now>=t-lead*MINUTE&&now<=t+after*MINUTE;
 };
+// A stale record without a recorded final milestone must not generate
+// indefinite operational reminders. A later explicitly updated ETD keeps
+// an ongoing delayed departure relevant; the original STD alone does not.
+const stillOperational=(now,scheduled,estimate,graceMinutes=90)=>{
+ const baseline=timeValue(scheduled);
+ const adjusted=timeValue(estimate);
+ const latest=adjusted!==null&&baseline!==null?Math.max(baseline,adjusted):adjusted??baseline;
+ return latest===null?false:now<=latest+graceMinutes*MINUTE;
+};
+const londonDate=now=>{
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'
+ }).formatToParts(new Date(now)).map(p=>[p.type,p.value]));
+ return parts.year+'-'+parts.month+'-'+parts.day;
+};
 const flightName=f=>f.isRecovery
  ? (f.departureFlight||'Recovery TBC')
  : [f.arrivalFlight,f.departureFlight].filter(Boolean).join(' / ')||f.flightNumberDisplay||'Flight';
 const doneDeparture=f=>Boolean(f.departureStatus==='CANCELLED'||
- ['CANCELLED','GROUNDED','AOG_CLOSED','RECOVERY_COMPLETED','DEPARTED','AIRBORNE'].includes(f.status)||
- f.departure?.atd||f.departure?.airborne||f.departure?.pushback);
+ ['CANCELLED','GROUNDED','AOG_CLOSED','RECOVERY_COMPLETED','DEPARTED','AIRBORNE','COMPLETED','CLOSED'].includes(f.status)||
+ f.departure?.atd||f.departure?.airborne||f.departure?.pushback||f.departureEventComplete);
 const doneArrival=f=>Boolean(f.arrival?.onBlocks||f.arrival?.ata||
- ['CANCELLED','DEPARTED','AIRBORNE'].includes(f.status));
+ ['CANCELLED','DEPARTED','AIRBORNE','COMPLETED','CLOSED'].includes(f.status));
 const isBulk=row=>{
  const position=String(row.position||'').trim().toUpperCase();
  return row.uldType==='BULK'||position.startsWith('BULK')||
@@ -41,8 +56,11 @@ function evaluateFlight(f,{now=Date.now(),assignments=[],lir=null,checklist=null
  });
  const arrTime=f.arrival?.eta||f.arrival?.staAt;
  const depTime=f.departure?.etd||f.departure?.stdAt;
- const arrivalOpen=f.arrivalToday&&!doneArrival(f);
- const departureOpen=f.departureToday&&!doneDeparture(f);
+ const arrivalOpen=f.arrivalToday&&!doneArrival(f)&&
+  stillOperational(now,f.arrival?.staAt,f.arrival?.eta,60);
+ const departureOpen=f.departureToday&&!doneDeparture(f)&&
+  (stillOperational(now,f.departure?.stdAt,f.departure?.etd,90)||
+   (!f.departure?.stdAt&&f.isRecovery&&f.operatingDate&&f.operatingDate>=londonDate(now)));
  const hasAssigned=role=>assignments.some(a=>a.role===role&&a.userId&&a.userId.active!==false);
  const arrivalAction=arrivalOpen&&inWindow(now,arrTime,120,45);
  const departureAction=departureOpen&&inWindow(now,depTime,180,75);
