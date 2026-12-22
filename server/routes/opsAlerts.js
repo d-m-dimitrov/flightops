@@ -5,6 +5,7 @@ const Turnaround=require('../models/Turnaround');
 const Assignment=require('../models/Assignment');
 const Lir=require('../models/Lir');
 const LirChecklist=require('../models/LirChecklist');
+const Event=require('../models/Event');
 const OpsAlert=require('../models/OpsAlert');
 const flightDay=require('../services/flightDay');
 const time=require('../../client/js/operationalTime');
@@ -52,14 +53,21 @@ router.get('/',async(req,res)=>{
   .lean();
  const flights=fetched.map(f=>normaliseFlight(f,date)).filter(f=>f.arrivalToday||f.departureToday);
  const ids=flights.map(f=>f._id);
- const [assignments,lirs,checklists,previous]=await Promise.all([
+ const [assignments,lirs,checklists,previous,departureEvents]=await Promise.all([
   Assignment.find({turnaroundId:{$in:ids},role:{$in:['ARRIVAL_DISPATCH','DISPATCH']}})
    .select('turnaroundId role userId').populate('userId','name active').lean(),
   Lir.find({turnaroundId:{$in:ids}}).select('turnaroundId revision status').sort({revision:-1}).lean(),
   LirChecklist.find({turnaroundId:{$in:ids}}).select('turnaroundId published rows').lean(),
-  OpsAlert.find({day:date}).lean()
+  OpsAlert.find({day:date}).lean(),
+  Event.find({turnaroundId:{$in:ids},eventType:{$in:['PUSHBACK','AIRBORNE']}})
+   .select('turnaroundId eventType').lean()
  ]);
- const issues=rules.evaluateFlights(flights,{now:now.getTime(),assignments,lirs,checklists});
+ // Event log is authoritative if an older record missed the mirrored
+ // departure status / actual timestamp update.
+ const departedIds=new Set(departureEvents.map(e=>String(e.turnaroundId)));
+ const operationalFlights=flights.map(f=>departedIds.has(String(f._id))
+  ?{...f,departureEventComplete:true}:f);
+ const issues=rules.evaluateFlights(operationalFlights,{now:now.getTime(),assignments,lirs,checklists});
  const previousByKey=new Map(previous.map(a=>[key(a.turnaroundId,a.code),a]));
  const triggered=new Set(issues.map(a=>key(a.turnaroundId,a.code)));
  const active=[];
