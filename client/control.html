@@ -8,6 +8,13 @@
 <label>Operating date · London<input id="date" type="date"></label><label>Search<input id="search" type="search" placeholder="Flight, airline, stand or agent"></label>
 <label>Show<select id="filter"><option value="all">All flights</option><option value="open">Open flights</option><option value="gaps">Assignment gaps</option><option value="attention">Pending actions</option><option value="late">Delayed / past STD</option></select></label><button id="refresh">Refresh</button><button id="suggestAllocation" type="button">Suggest Allocation</button>
 </section><p id="message" role="status"></p><section id="summary" class="summary" aria-label="Operational summary"></section>
+<section id="opsAlertsBoard" class="board" aria-label="Operational alerts">
+ <div class="section-title">
+  <h2>🚨 OPS Alerts <span id="opsAlertsCount" class="tag warn">—</span></h2>
+  <a id="opsAlertsLink" href="ops-alerts.html">View all alerts →</a>
+ </div>
+ <div id="opsAlertsPreview" class="ops-alert-preview" role="status">Checking current operational alerts…</div>
+</section>
 <section class="board" id="aogShiftBoard" aria-label="Aircraft on ground shift handover">
 <div class="section-title"><h2>Aircraft on Ground · Shift Handover</h2><span id="aogShiftSummary" class="note" role="status">Loading AOG cases…</span></div>
 <p class="note">Unresolved aircraft from earlier dates are carried forward automatically. Every shift should review open cases. An outgoing Operations Duty Manager may send a handover note; the incoming manager must acknowledge the latest revision. This is separate from Check-in → Gate handover.</p>
@@ -39,4 +46,4 @@
 <p id="shiftError" role="alert"></p><div class="dialog-actions"><button type="button" id="closeShift">Cancel</button><button type="submit" id="saveShift">Save shift</button></div></form></dialog>
 <dialog id="copyShiftDialog"><h2>Copy working shifts</h2><p id="copyShiftInfo"></p><div id="copyShiftItems"></div><p id="copyShiftResult" role="status"></p><div class="dialog-actions"><button id="closeCopyShifts">Close</button><button id="applyCopyShifts">Copy selected</button></div></dialog>
 <script src="js/common.js"></script>
-<script src="js/airlineQualifications.js"></script><script src="js/operationalTime.js"></script><script src="js/controlModel.js?v=aogshift1"></script><script src="js/shiftAvailability.js"></script><script src="/socket.io/socket.io.js"></script><script src="js/control.js?v=aogshift1"></script><script src="js/controlRoster.js"></script><script src="js/controlSuggestions.js"></script><script src="js/controlAog.js?v=1"></script></body></html>
+<script src="js/airlineQualifications.js"></script><script src="js/operationalTime.js"></script><script src="js/controlModel.js?v=aogshift1"></script><script src="js/shiftAvailability.js"></script><script src="/socket.io/socket.io.js"></script><script src="js/control.js?v=aogshift1"></script><script src="js/controlRoster.js"></script><script src="js/controlSuggestions.js"></script><script src="js/controlAog.js?v=1"></script><script src="js/controlAlerts.js?v=1"></script></body></html>
